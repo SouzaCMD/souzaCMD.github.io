@@ -1,0 +1,230 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+  <meta charset="UTF-8" />
+  <title>Calculadora de Juros Simples - Entrada Separada</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      max-width: 480px;
+      margin: 30px auto;
+      padding: 20px;
+      background: #f5f5f5;
+      border-radius: 8px;
+    }
+    h1, h2 {
+      text-align: center;
+      color: #333;
+    }
+    label {
+      display: block;
+      margin-top: 15px;
+      font-weight: bold;
+    }
+    input[type="number"], select, input[type="text"] {
+      width: 100%;
+      padding: 8px;
+      margin-top: 5px;
+      box-sizing: border-box;
+      border-radius: 4px;
+      border: 1px solid #ccc;
+    }
+    button {
+      margin-top: 20px;
+      width: 100%;
+      padding: 10px;
+      background: #007bff;
+      border: none;
+      color: white;
+      font-size: 16px;
+      cursor: pointer;
+      border-radius: 4px;
+      transition: background 0.3s ease;
+    }
+    button:hover {
+      background: #0056b3;
+    }
+    .resultado {
+      margin-top: 25px;
+      padding: 15px;
+      background: #e2e6ea;
+      border-radius: 4px;
+      font-weight: bold;
+      color: #333;
+    }
+    #chatResposta {
+      margin-top: 10px;
+      background: #eee;
+      padding: 10px;
+      border-radius: 5px;
+      min-height: 60px;
+      color: #222;
+      font-style: italic;
+      white-space: pre-wrap;
+    }
+    .ajuda-container {
+      margin-top: 40px;
+      border-top: 2px solid #ccc;
+      padding-top: 20px;
+    }
+  </style>
+</head>
+<body>
+  <h1>Calculadora de Juros Simples</h1>
+  
+  <label for="valorTotal">Valor Total da Compra (R$):</label>
+  <input type="number" id="valorTotal" min="0" step="0.01" />
+
+  <label for="entrada">Entrada (% do valor total):</label>
+  <input type="number" id="entrada" min="0" max="100" step="0.01" value="0" />
+
+  <label for="taxa">Taxa de Juros (%):</label>
+  <input type="number" id="taxa" min="0" step="0.01" />
+
+  <label for="taxaPeriodo">Taxa de juros é ao:</label>
+  <select id="taxaPeriodo">
+    <option value="dia">Dia</option>
+    <option value="mes" selected>Mês</option>
+    <option value="ano">Ano</option>
+  </select>
+
+  <label for="periodos">Número de períodos:</label>
+  <input type="number" id="periodos" min="1" step="1" />
+
+  <label for="periodoTempo">Período é em:</label>
+  <select id="periodoTempo">
+    <option value="dia">Dias</option>
+    <option value="mes" selected>Meses</option>
+    <option value="ano">Anos</option>
+  </select>
+
+  <button onclick="calcular()">Calcular Juros e Montante</button>
+
+  <div id="resultado" class="resultado" style="display:none;"></div>
+
+  <div class="ajuda-container">
+    <h2>Ajuda com Juros Simples</h2>
+    <input type="text" id="chatPergunta" placeholder="Digite sua pergunta..." />
+    <button onclick="responderPergunta()">Perguntar</button>
+    <div id="chatResposta"></div>
+  </div>
+
+  <script>
+    function calcular() {
+      const valorTotal = parseFloat(document.getElementById('valorTotal').value);
+      const entradaPercent = parseFloat(document.getElementById('entrada').value);
+      const taxa = parseFloat(document.getElementById('taxa').value) / 100;
+      const taxaPeriodo = document.getElementById('taxaPeriodo').value;
+      const periodos = parseInt(document.getElementById('periodos').value);
+      const periodoTempo = document.getElementById('periodoTempo').value;
+
+      if (isNaN(valorTotal) || isNaN(entradaPercent) || isNaN(taxa) || isNaN(periodos) ||
+          valorTotal <= 0 || entradaPercent < 0 || entradaPercent > 100 || taxa <= 0 || periodos <= 0) {
+        alert('Por favor, preencha todos os campos corretamente com valores válidos.');
+        return;
+      }
+
+      // Calcula o valor da entrada
+      const valorEntrada = valorTotal * (entradaPercent / 100);
+      // Capital financiado após entrada
+      const capital = valorTotal - valorEntrada;
+
+      // Converte taxa para taxa diária
+      let taxaDia;
+      if (taxaPeriodo === 'ano') {
+        taxaDia = taxa / 360;
+      } else if (taxaPeriodo === 'mes') {
+        taxaDia = taxa / 30;
+      } else {
+        taxaDia = taxa;
+      }
+
+      // Converte período para dias
+      let nDias;
+      if (periodoTempo === 'ano') {
+        nDias = periodos * 360;
+      } else if (periodoTempo === 'mes') {
+        nDias = periodos * 30;
+      } else {
+        nDias = periodos;
+      }
+
+      // Calcula juros simples
+      const juros = capital * taxaDia * nDias;
+      const montante = capital + juros;
+
+      const resultadoDiv = document.getElementById('resultado');
+      resultadoDiv.style.display = 'block';
+      resultadoDiv.innerHTML = `
+        Valor total da compra: R$ ${valorTotal.toFixed(2)} <br />
+        Entrada (${entradaPercent.toFixed(2)}%): R$ ${valorEntrada.toFixed(2)} <br />
+        Capital financiado: R$ ${capital.toFixed(2)} <br /><br />
+        Juros (J): R$ ${juros.toFixed(2)} <br />
+        Montante a pagar (sem entrada): R$ ${montante.toFixed(2)} <br />
+        <hr>
+        <b>Explicação:</b><br />
+        Fórmula dos juros simples: <br />
+        J = C × i × n <br />
+        Onde:<br />
+        - C = capital financiado = ${capital.toFixed(2)} <br />
+        - i = ${(taxaDia * 100).toFixed(6)}% ao dia <br />
+        - n = ${nDias} dias <br />
+        <br />
+        Juros calculados: J = ${capital.toFixed(2)} × ${taxaDia.toFixed(8)} × ${nDias} = R$ ${juros.toFixed(2)} <br />
+        Montante = capital + juros = ${capital.toFixed(2)} + ${juros.toFixed(2)} = R$ ${montante.toFixed(2)}
+      `;
+    }
+
+    function responderPergunta() {
+      const pergunta = document.getElementById('chatPergunta').value.toLowerCase();
+      const respostaDiv = document.getElementById('chatResposta');
+
+      if (!pergunta.trim()) {
+        respostaDiv.innerHTML = 'Digite uma pergunta para receber ajuda.';
+        return;
+      }
+
+      if (pergunta.includes('entrada')) {
+        respostaDiv.innerHTML =
+          'Entrada é o valor pago à vista, que reduz o valor financiado. Exemplo: 10% de entrada em R$1112 significa R$111,20 pago na hora.';
+      }
+      else if (pergunta.includes('capital')) {
+        respostaDiv.innerHTML = 
+          'Capital é o valor financiado, ou seja, o valor total menos a entrada.';
+      } 
+      else if (pergunta.includes('juros')) {
+        respostaDiv.innerHTML = 
+          'Juros é o valor adicional cobrado pelo uso do dinheiro, calculado pela fórmula:\nJ = C × i × n\nonde:\n- J é o juros\n- C é o capital\n- i é a taxa por período\n- n é o número de períodos.';
+      } 
+      else if (pergunta.includes('montante')) {
+        respostaDiv.innerHTML = 
+          'Montante é o valor total que você terá ao final do período, ou seja, o capital inicial mais os juros e a entrada.';
+      } 
+      else if (pergunta.includes('taxa')) {
+        respostaDiv.innerHTML = 
+          'Taxa de juros é o percentual cobrado ou ganho por período (dia, mês, ano etc). Exemplo: 2% ao mês significa que o valor aumenta 2% a cada mês.';
+      } 
+      else if (pergunta.includes('periodo') || pergunta.includes('tempo')) {
+        respostaDiv.innerHTML = 
+          'Período é a duração do investimento ou empréstimo. Pode ser contado em dias, meses ou anos. É importante que a taxa de juros e o período estejam na mesma unidade.';
+      }
+      else if (pergunta.includes('fórmula') || pergunta.includes('formula')) {
+        respostaDiv.innerHTML = 
+          'Fórmula básica dos juros simples:\nJ = C × i × n\nOnde:\n- C = Capital\n- i = taxa de juros por período (em decimal)\n- n = número de períodos';
+      } 
+      else if (pergunta.includes('como usar') || pergunta.includes('como aplicar') || pergunta.includes('exemplo')) {
+        respostaDiv.innerHTML = 
+          'Para usar a fórmula de juros simples:\n1. Defina o capital (valor inicial)\n2. Defina a taxa de juros por período (em %)\n3. Defina o número de períodos\n4. Converta a taxa para decimal (divida por 100)\n5. Multiplique tudo: J = C × i × n\n6. Calcule o montante: M = C + J';
+      }
+      else if (pergunta.includes('converter taxa') || pergunta.includes('converter juros') || pergunta.includes('converter para dia')) {
+        respostaDiv.innerHTML = 
+          'Para converter taxa de juros ao mês para ao dia (considerando 30 dias por mês):\n i_dia = (1 + i_mes)^(1/30) - 1\n\nPara converter taxa ao ano para ao dia (considerando 360 dias por ano):\n i_dia = (1 + i_ano)^(1/360) - 1\n\nNo caso de juros simples, pode-se aproximar dividindo a taxa pelo número de dias: i_dia ≈ i_mes / 30 ou i_ano / 360.';
+      }
+      else {
+        respostaDiv.innerHTML = 
+          'Desculpe, ainda não sei responder essa pergunta. Tente palavras como "entrada", "capital", "juros", "montante", "taxa", "fórmula", "como usar" ou "converter taxa".';
+      }
+    }
+  </script>
+</body>
+</html>
